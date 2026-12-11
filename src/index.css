@@ -1,6 +1,28 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+.dashboard-layout,
+.responsive-main {
+  min-width: 0;
+}
+
+.mobile-nav-toggle,
+.mobile-nav-backdrop {
+  display: none;
+}
+
 @keyframes slide-in {
   from {
     transform: translateX(100%);
@@ -15,4 +37,190 @@
 }
 * {
   transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+@media (max-width: 767px) {
+  .dashboard-layout {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .dashboard-layout > div {
+    min-width: 0;
+  }
+
+  .dashboard-layout > aside {
+    position: fixed;
+    z-index: 51;
+    inset: 0 auto 0 0;
+    width: min(280px, 84vw);
+    max-width: 84vw;
+    height: 100dvh;
+    flex: none;
+    overflow-y: auto;
+    transform: translateX(-101%);
+    transition: transform 180ms ease;
+  }
+
+  .dashboard-layout.mobile-nav-open > aside {
+    transform: translateX(0);
+  }
+
+  .mobile-nav-backdrop {
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgba(25, 43, 30, 0.3);
+  }
+
+  .mobile-nav-toggle {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e3eae4;
+    border-radius: 9px;
+    background: #fff;
+    color: #4a6651;
+  }
+
+  .dashboard-topbar {
+    flex: 0 0 56px;
+    gap: 8px;
+    padding-right: 12px !important;
+    padding-left: 12px !important;
+  }
+
+  .dashboard-topbar > div:last-child {
+    gap: 8px;
+  }
+
+  .customer-header {
+    height: 64px;
+    flex: 0 0 64px;
+    gap: 8px;
+    padding-right: 12px !important;
+    padding-left: 12px !important;
+  }
+
+  .customer-header h1 {
+    overflow: hidden;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .customer-header-actions {
+    gap: 8px !important;
+  }
+
+  .customer-header-actions > .relative > div.absolute {
+    position: fixed;
+    top: 72px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .admin-topbar > div:first-child {
+    gap: 12px;
+    padding-right: 12px !important;
+    padding-left: 12px !important;
+  }
+
+  .admin-header-left,
+  .admin-header-actions {
+    gap: 10px !important;
+  }
+
+  .admin-header-left .mobile-nav-toggle {
+    display: inline-flex;
+  }
+
+  .responsive-main {
+    min-height: 0;
+    padding: 14px !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .responsive-main > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .responsive-main .p-8 {
+    padding: 1rem !important;
+  }
+
+  .responsive-main .p-10,
+  .responsive-main .p-12 {
+    padding: 1.25rem !important;
+  }
+
+  .responsive-main h1.text-3xl {
+    font-size: clamp(1.5rem, 5vw, 1.875rem);
+    line-height: 1.2;
+  }
+
+  .responsive-main > .flex.justify-between {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .responsive-main .overflow-x-auto {
+    max-width: 100%;
+  }
+
+  .responsive-main table {
+    display: block;
+    width: 100%;
+    min-width: 600px;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .responsive-main .sticky {
+    position: static;
+  }
+
+  .responsive-main .fixed.inset-0 {
+    padding: 12px;
+  }
+
+  .responsive-main .fixed.inset-0 > div {
+    width: min(100%, 32rem);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .customer-header {
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+  }
+
+  .customer-header-actions {
+    gap: 4px !important;
+  }
+
+  .responsive-main {
+    padding: 10px !important;
+  }
+
+  .responsive-main .p-6 {
+    padding: 1rem !important;
+  }
+
+  .responsive-main .fixed.inset-0 > div {
+    padding: 1rem !important;
+  }
 }

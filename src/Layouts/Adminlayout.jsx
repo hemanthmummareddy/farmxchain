@@ -1,7 +1,15 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import AdminTopbar from "../components/Admin/AdminTopbar";
 
 const AdminLayout = () => {
+  const { pathname } = useLocation();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
+
   const link = ({ isActive }) =>
     `block px-4 py-2 rounded-lg font-semibold transition ${
       isActive
@@ -10,9 +18,13 @@ const AdminLayout = () => {
     }`;
 
   return (
-    <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div
+      className={`dashboard-layout admin-layout flex min-h-screen bg-gray-100 dark:bg-gray-900 ${
+        mobileNavOpen ? "mobile-nav-open" : ""
+      }`}
+    >
       {/* Sidebar */}
-      <aside className="w-64 bg-white dark:bg-gray-800 shadow-lg">
+      <aside className="admin-sidebar w-64 bg-white dark:bg-gray-800 shadow-lg">
         <h2 className="text-xl font-black text-indigo-600 p-6">
           FarmX Admin
         </h2>
@@ -33,11 +45,21 @@ const AdminLayout = () => {
           
         </nav>
       </aside>
+      {mobileNavOpen && (
+        <button
+          type="button"
+          className="mobile-nav-backdrop"
+          onClick={() => setMobileNavOpen(false)}
+          aria-label="Close admin navigation"
+        />
+      )}
 
       {/* Main */}
-      <div className="flex-1 flex flex-col">
-        <AdminTopbar />
-        <main className="flex-1 p-6">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AdminTopbar
+          onMobileMenuClick={() => setMobileNavOpen(true)}
+        />
+        <main className="responsive-main flex-1 p-6">
           <Outlet />
         </main>
       </div>

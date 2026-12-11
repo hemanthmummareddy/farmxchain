@@ -1,18 +1,29 @@
-import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useNotifications } from "../context/NotificationContext"; // ✅ New Import
 import ThemeSwitcher from "../components/ThemeSwitcher";
 
 const CustomerLayout = ({ children }) => {
+  const { pathname } = useLocation();
   const { cartItems } = useCart();
   const { notifications, unreadCount, markAllAsRead } = useNotifications(); // ✅ Use Hook
   const [showNotifs, setShowNotifs] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
 
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
+    <div
+      className={`dashboard-layout customer-layout flex min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300 ${
+        mobileNavOpen ? "mobile-nav-open" : ""
+      }`}
+    >
       {/* Sidebar - Same as before */}
-      <aside className="w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 hidden md:flex flex-col">
+      <aside className="customer-sidebar w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col">
         {/* ... Logo and NavItems ... */}
         <nav className="flex-1 px-4 space-y-2 pt-8">
           <NavItem to="/customer/dashboard" icon="📊" label="Dashboard" />
@@ -22,13 +33,31 @@ const CustomerLayout = ({ children }) => {
           <NavItem to="/customer/profile" icon="👤" label="My Profile" />
         </nav>
       </aside>
+      {mobileNavOpen && (
+        <button
+          type="button"
+          className="mobile-nav-backdrop"
+          onClick={() => setMobileNavOpen(false)}
+          aria-label="Close customer navigation"
+        />
+      )}
 
-      <div className="flex-1 flex flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="h-20 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 px-8 flex justify-between items-center sticky top-0 z-40">
-          <h1 className="text-xl font-bold text-gray-800 dark:text-white">Customer Portal</h1>
+        <header className="customer-header h-20 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 px-8 flex justify-between items-center sticky top-0 z-40">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              className="mobile-nav-toggle"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open customer navigation"
+            >
+              <Menu size={19} />
+            </button>
+            <h1 className="text-xl font-bold text-gray-800 dark:text-white">Customer Portal</h1>
+          </div>
 
-          <div className="flex gap-6 items-center">
+          <div className="customer-header-actions flex gap-6 items-center">
             {/* Notification Bell */}
             <div className="relative">
               <button 
@@ -68,7 +97,7 @@ const CustomerLayout = ({ children }) => {
           </div>
         </header>
 
-        <main className="p-8 flex-1">{children}</main>
+        <main className="responsive-main customer-main p-8 flex-1">{children}</main>
       </div>
     </div>
   );

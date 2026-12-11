@@ -12,12 +12,12 @@ import com.farmxchain.service.OrderService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
 
 import static com.farmxchain.security.RoleValidator.requireCustomer;
-import static com.farmxchain.security.RoleValidator.requireFarmer;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -95,7 +95,9 @@ public class OrderController {
             @RequestHeader("Authorization") String authHeader
     ) {
         User farmer = extractUser(authHeader);
-        requireFarmer(farmer);
+        if (farmer.getRole() != Role.FARMER) {
+            return ResponseEntity.status(403).build();
+        }
 
         return ResponseEntity.ok(
                 orderService.getOrdersByFarmer(farmer.getUniqueId())
@@ -148,9 +150,12 @@ public class OrderController {
             @RequestHeader("Authorization") String authHeader
     ) {
         User farmer = extractUser(authHeader);
-        requireFarmer(farmer);
+        if (farmer.getRole() != Role.FARMER) {
+            return ResponseEntity.status(403).build();
+        }
 
-        Order updated = orderService.updateStatus(orderId, payload.get("status"));
+        String status = payload == null ? null : payload.get("status");
+        Order updated = orderService.updateStatus(orderId, status, farmer.getUniqueId());
         return ResponseEntity.ok(toDto(updated));
     }
 
@@ -174,6 +179,14 @@ public class OrderController {
             order.getStatus()
     );
 }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleOrderError(ResponseStatusException exception) {
+        return ResponseEntity.status(exception.getStatusCode())
+                .body(Map.of("message", exception.getReason() == null
+                        ? "The order could not be updated."
+                        : exception.getReason()));
+    }
 
     @GetMapping("/admin/all")
 public List<OrderResponseDto> getAllOrdersForAdmin() {

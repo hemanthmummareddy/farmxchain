@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Menu } from "lucide-react";
 import SearchOverlay from "./SearchOverlay";
 import NotificationPanel from "./NotificationPanel";
 
-const AdminTopbar = () => {
+const AdminTopbar = ({ onMobileMenuClick }) => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -17,10 +18,18 @@ const AdminTopbar = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white dark:bg-gray-900 border-b shadow">
+      <header className="admin-topbar sticky top-0 z-40 bg-white dark:bg-gray-900 border-b shadow">
         <div className="flex items-center justify-between px-6 h-16">
           {/* Left */}
-          <div className="flex items-center gap-4">
+          <div className="admin-header-left flex items-center gap-4">
+            <button
+              type="button"
+              className="mobile-nav-toggle"
+              onClick={onMobileMenuClick}
+              aria-label="Open admin navigation"
+            >
+              <Menu size={19} />
+            </button>
             <h1 className="text-lg font-extrabold text-indigo-600">
               FarmX Admin
             </h1>
@@ -34,7 +43,7 @@ const AdminTopbar = () => {
           </div>
 
           {/* Right */}
-          <div className="flex items-center gap-5 relative">
+          <div className="admin-header-actions flex items-center gap-5 relative">
             {/* Notifications */}
             <button onClick={() => setNotifOpen(!notifOpen)} className="relative">
               🔔

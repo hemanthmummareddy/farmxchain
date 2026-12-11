@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
+import { Menu } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
-const Topbar = () => {
+const Topbar = ({
+  onMobileMenuClick,
+  mobileMenuLabel = "Open navigation",
+}) => {
   const { user, logout } = useAuth();
 
   const role = user?.role?.toUpperCase();
@@ -34,11 +38,23 @@ const Topbar = () => {
   };
 
   return (
-    <header className="h-14 bg-white dark:bg-gray-900 border-b flex items-center justify-between px-6 relative">
+    <header className="dashboard-topbar h-14 bg-white dark:bg-gray-900 border-b flex items-center justify-between px-6 relative">
       {/* LEFT */}
-      <h1 className="text-lg font-bold text-gray-800 dark:text-white">
-        {titleMap[role] || "Dashboard"}
-      </h1>
+      <div className="flex items-center gap-2">
+        {onMobileMenuClick && (
+          <button
+            type="button"
+            className="mobile-nav-toggle"
+            onClick={onMobileMenuClick}
+            aria-label={mobileMenuLabel}
+          >
+            <Menu size={19} />
+          </button>
+        )}
+        <h1 className="text-lg font-bold text-gray-800 dark:text-white">
+          {titleMap[role] || "Dashboard"}
+        </h1>
+      </div>
 
       {/* RIGHT */}
       <div className="flex items-center gap-4 relative">

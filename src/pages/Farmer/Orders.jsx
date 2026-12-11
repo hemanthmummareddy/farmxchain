@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Farmerlayout from "../../Layouts/Farmerlayout";
 import API from "../../api/api";
 import { toast } from "react-hot-toast";
@@ -6,6 +6,8 @@ import { toast } from "react-hot-toast";
 const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const updatingRequest = useRef(false);
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -21,12 +23,30 @@ const Orders = () => {
   }, []);
 
   const updateStatus = async (orderId, status) => {
+    if (updatingRequest.current) return;
+    updatingRequest.current = true;
+    setUpdatingOrderId(orderId);
     try {
-      await API.put(`/orders/${orderId}/status`, { status });
-      toast.success(`Order marked as ${status}`);
-      fetchOrders();
+      const response = await API.put(`/orders/${orderId}/status`, { status });
+      setOrders((previous) =>
+        previous.map((order) =>
+          order.orderId === orderId ? { ...order, ...response.data } : order
+        )
+      );
+      toast.success(
+        status === "ACCEPTED" ? "Order accepted successfully." : "Order marked as delivered."
+      );
     } catch (err) {
-      toast.error(err.response?.data || "Action failed");
+      const message =
+        typeof err.response?.data === "string"
+          ? err.response.data
+          : err.response?.data?.message ||
+            err.response?.data?.detail ||
+            err.response?.data?.error;
+      toast.error(message || "Could not update this order. Please try again.");
+    } finally {
+      updatingRequest.current = false;
+      setUpdatingOrderId(null);
     }
   };
 
@@ -50,24 +70,26 @@ const Orders = () => {
                 <h2 className="font-bold text-lg">{o.productName}</h2>
                 <p>Quantity: {o.quantity} kg</p>
                 <p className="text-green-600 font-black">₹{o.totalPrice}</p>
-                <p className="text-sm">Customer: {o.customerEmail}</p>
+                <p className="text-sm">Customer: {o.buyerUniqueId}</p>
                 <p>Status: {o.status}</p>
 
-                {o.status === "PENDING" && (
+                {String(o.status || "").toUpperCase() === "PENDING" && (
                   <button
                     onClick={() => updateStatus(o.orderId, "ACCEPTED")}
-                    className="mt-3 px-4 py-2 bg-blue-600 text-white rounded"
+                    disabled={updatingOrderId !== null}
+                    className="mt-3 px-4 py-2 bg-blue-600 text-white rounded disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Accept
+                    {updatingOrderId === o.orderId ? "Accepting..." : "Accept Order"}
                   </button>
                 )}
 
-                {o.status === "ACCEPTED" && (
+                {String(o.status || "").toUpperCase() === "ACCEPTED" && (
                   <button
                     onClick={() => updateStatus(o.orderId, "DELIVERED")}
-                    className="mt-3 px-4 py-2 bg-green-600 text-white rounded"
+                    disabled={updatingOrderId !== null}
+                    className="mt-3 px-4 py-2 bg-green-600 text-white rounded disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Deliver
+                    {updatingOrderId === o.orderId ? "Updating..." : "Mark Delivered"}
                   </button>
                 )}
               </div>
